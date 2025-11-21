@@ -1,0 +1,19 @@
+const Services = ({ serviceImage, serviceName, onServiceClick }) => {
+  return (
+    <div onClick={onServiceClick}>
+      <div className="w-full overflow-hidden rounded-md border border-black hover:shadow-lg hover:scale-105 duration-300 transition-transform cursor-pointer">
+        <img
+          src={serviceImage}
+          alt={serviceName}
+          className="w-full h-36 object-contain p-3 border-b border-black bg-red-600"
+        />
+        <h1 className="h-12 flex items-center justify-center px-4 text-sm bg-yellow-200">
+          {serviceName}
+        </h1>
+      </div>
+    </div>
+  );
+};
+
+export default Services;
+
