@@ -1,4 +1,15 @@
 const Services = ({ serviceImage, serviceName, onServiceClick }) => {
+  // Helper to get image path from assets
+  const getServiceImage = (img) => {
+    if (!img) return "";
+    try {
+      return new URL(`../assets/services/${img}`, import.meta.url).href;
+    } catch {
+      console.warn("Image not found:", img);
+      return "";
+    }
+  };
+
   return (
     <div
       onClick={onServiceClick}
@@ -21,7 +32,7 @@ const Services = ({ serviceImage, serviceName, onServiceClick }) => {
       "
     >
       <img
-        src={serviceImage}
+        src={getServiceImage(serviceImage)}
         alt={serviceName}
         className="
           w-40 

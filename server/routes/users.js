@@ -204,19 +204,15 @@ const auth = async (req, res, next) => {
     }
 };
 
-// Update user's cart
+// ===== Updated cart route to prevent VersionError =====
 router.put("/cart", auth, async (req, res) => {
     try {
-        const user = await User.findById(req.user.id);
-        if (!user) return res.status(404).json({ msg: "User not found" });
-
         const cartItems = req.body;
         if (!Array.isArray(cartItems)) {
             return res.status(400).json({ msg: "Invalid cart data format" });
         }
 
-        // Replace the entire cart instead of updating individual items
-        user.cart = cartItems.map((item) => ({
+        const processedCart = cartItems.map((item) => ({
             service: item.service,
             quantity: parseInt(item.quantity, 10),
             title: item.title || "",
@@ -226,21 +222,30 @@ router.put("/cart", auth, async (req, res) => {
             type: item.type || "",
             time: item.time || "",
             MRP: parseFloat(item.MRP || 0),
-            description: Array.isArray(item.description)
-                ? item.description
-                : [],
+            description: Array.isArray(item.description) ? item.description : [],
             image: item.image || "",
         }));
 
-        await user.save();
-        res.json(user.cart);
+        // Use findByIdAndUpdate to avoid VersionError
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.id,
+            { cart: processedCart },
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedUser) {
+            return res.status(404).json({ msg: "User not found" });
+        }
+
+        res.json(updatedUser.cart);
     } catch (err) {
         console.error("Cart update error:", err);
         res.status(400).json({ msg: err.message });
     }
 });
+// ======================================================
 
-// Add a new route to get cart
+// Get cart
 router.get("/cart", auth, async (req, res) => {
     try {
         const user = await User.findById(req.user._id);
@@ -253,17 +258,18 @@ router.get("/cart", auth, async (req, res) => {
     }
 });
 
-// Clear user's cart
+// Clear cart
 router.delete("/cart", auth, async (req, res) => {
     try {
-        const user = await User.findById(req.user._id);
-        if (!user) {
-            return res.status(404).json({ msg: "User not found" });
-        }
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user._id,
+            { cart: [] },
+            { new: true }
+        );
 
-        user.cart = [];
-        await user.save();
-        res.json({ msg: "Cart cleared successfully" });
+        if (!updatedUser) return res.status(404).json({ msg: "User not found" });
+
+        res.json({ msg: "Cart cleared successfully", cart: updatedUser.cart });
     } catch (err) {
         console.error(err);
         res.status(500).json({ msg: "Server Error" });

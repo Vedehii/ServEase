@@ -40,7 +40,7 @@ export default function ServicesSection() {
     return "";
   }
 };
-
+console.log("hello 2")
 
   // When a service is clicked → fetch service DETAILS
   const handleServiceClick = async (service) => {
