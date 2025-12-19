@@ -33,7 +33,13 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(cookieParser());
 
 // Serve static files
-app.use("/assets", express.static(path.join(__dirname, "public/assets")));
+// Serve static files
+const __dirname = path.resolve();
+app.use(express.static(path.join(__dirname, "/client/dist")));
+
+app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
+});
 
 //Routes
 app.use("/api/auth", authRoutes);

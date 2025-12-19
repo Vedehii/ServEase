@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: genie-app
+  namespace: student-namespace # Replace with actual namespace if known, e.g., roll_no
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: genie-app
+  template:
+    metadata:
+      labels:
+        app: genie-app
+    spec:
+      containers:
+      - name: genie-app
+        image: IMAGE_PLACEHOLDER
+        ports:
+        - containerPort: 5000
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: genie-secrets
+              key: mongodb-uri
+              optional: true
+        # Add other env vars here
+      imagePullSecrets:
+      - name: regcred
